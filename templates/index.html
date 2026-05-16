@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Induction Visualizer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Discrete Math Induction Visualizer</h1>
+
+    <p class="subtitle">
+        Learning induction through recursive Scheme functions
+    </p>
+
+    <div class="card">
+
+        <h2>Project Overview</h2>
+
+        <p>
+            This interactive educational system examines the relationship between
+            recursive computation and mathematical induction through visual and
+            proof-based discrete mathematics modules implemented in Scheme and Python.
+        </p>
+
+        <p>
+            Mathematical induction is a central proof technique in discrete mathematics
+            and theoretical computer science. It is used to prove that a statement is
+            true for all natural numbers by verifying two parts: a base case and an
+            induction step.
+        </p>
+
+        <p>
+            The base case proves the statement for the initial value. The induction
+            step shows that if the statement is true for one case, then it must also
+            be true for the next case.
+        </p>
+
+        <h3>Why Recursion and Induction Are Connected</h3>
+
+        <p>
+            Recursive algorithms reduce a problem into a smaller version of the same
+            problem. Mathematical induction follows a similar structure by assuming a
+            smaller case is correct and using that assumption to prove the next case.
+        </p>
+
+        <p>
+            This connection makes recursion and induction natural partners: recursion
+            describes how the computation runs, while induction explains why the
+            computation is correct.
+        </p>
+
+        <table>
+            <tr>
+                <th>Recursive Program</th>
+                <th>Induction Proof</th>
+            </tr>
+
+            <tr>
+                <td>Base case</td>
+                <td>Base case of proof</td>
+            </tr>
+
+            <tr>
+                <td>Recursive call on smaller input</td>
+                <td>Induction hypothesis</td>
+            </tr>
+
+            <tr>
+                <td>Build answer from smaller answer</td>
+                <td>Induction step</td>
+            </tr>
+        </table>
+
+        <p class="math-box">
+            Main idea: recursive definitions are naturally proven using mathematical induction.
+        </p>
+
+    </div>
+
+    <div class="grid">
+
+        <!-- MULTIPLICATION -->
+
+        <form method="POST" class="card">
+
+            <h2>Recursive Multiplication</h2>
+
+            <input type="hidden" name="mode" value="mult">
+
+            <label>a:</label>
+            <input type="number" name="a" required>
+
+            <label>b:</label>
+            <input type="number" name="b" required>
+
+            <button type="submit">
+                Run Multiplication
+            </button>
+
+        </form>
+
+        <!-- QUOTIENT -->
+
+        <form method="POST" class="card">
+
+            <h2>Recursive Quotient</h2>
+
+            <input type="hidden" name="mode" value="quotient">
+
+            <label>n:</label>
+            <input type="number" name="n" required>
+
+            <label>d:</label>
+            <input type="number" name="d" required>
+
+            <button type="submit">
+                Run Quotient
+            </button>
+
+        </form>
+
+        <!-- PASCAL TRIANGLE -->
+
+        <form method="POST" class="card">
+
+            <h2>Pascal’s Triangle</h2>
+
+            <input type="hidden" name="mode" value="pascal">
+
+            <label>Rows:</label>
+
+            <input type="number"
+                   name="n"
+                   min="0"
+                   max="10"
+                   required>
+
+            <button type="submit">
+                Generate Triangle
+            </button>
+
+        </form>
+
+        <!-- POWER SET -->
+
+        <form method="POST" class="card">
+
+            <h2>Power Set Visualizer</h2>
+
+            <input type="hidden" name="mode" value="powerset">
+
+            <label>Number of Elements:</label>
+
+            <input type="number"
+                   name="n"
+                   min="0"
+                   max="6"
+                   required>
+
+            <button type="submit">
+                Generate Power Set
+            </button>
+
+        </form>
+
+    </div>
+
+    {% if result %}
+
+    <!-- RESULT -->
+
+    <div class="result-card">
+
+        <h2>Result</h2>
+
+        {% if mode == "mult" %}
+            <p class="big-result">
+                my-mult({{ values.a }}, {{ values.b }})
+                = {{ result }}
+            </p>
+        
+
+        
+        {% endif %}
+
+            
+
+        
+
+        
+
+        {% if mode == "quotient" %}
+            <p class="big-result">
+                my-quotient({{ values.n }}, {{ values.d }})
+                = {{ result }}
+            </p>
+        {% endif %}
+
+        {% if mode == "pascal" %}
+            <p class="big-result">
+                Pascal’s Triangle up to row {{ values.n }}
+            </p>
+        {% endif %}
+
+        {% if mode == "powerset" %}
+
+            <p class="big-result">
+                Original Set: {{ result }}
+            </p>
+
+            <p class="big-result">
+                Number of Subsets = {{ count }}
+            </p>
+
+        {% endif %}
+
+    </div>
+
+    {% if mode == "powerset" %}
+
+    <div class="card">
+
+        <h2>Generated Subsets</h2>
+
+        <div class="subset-grid">
+
+            {% set cleaned = extra
+                .replace("((", "")
+                .replace("))", "")
+                .replace(") (", "|") %}
+
+            {% for subset in cleaned.split("|") %}
+
+                <div class="subset-card">
+                    {{ subset }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- PASCAL TRIANGLE DISPLAY -->
+
+    {% if mode == "pascal" %}
+
+    <div class="card">
+
+        <h2>Pascal’s Triangle</h2>
+
+        <div class="triangle">
+
+            {% for row in pascal_rows %}
+
+                <div class="triangle-row">
+
+                    {% for value in row["values"] %}
+
+                        <span class="number
+                            {% if value|int % 2 == 0 %}
+                                even
+                            {% else %}
+                                odd
+                            {% endif %}
+                        ">
+                            {{ value }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <!-- EXECUTION + EXPLANATION -->
+
+    <div class="grid">
+
+        <!-- EXECUTION -->
+
+        <div class="card">
+
+            <h2>Recursive Execution</h2>
+
+            {% for step in steps %}
+
+                <div class="step">
+                    {{ step }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- EXPLANATION -->
+
+        <div class="card">
+
+            <h2>Induction / Correctness Explanation</h2>
+
+            <!-- MULT -->
+
+            {% if mode == "mult" %}
+
+                <h3>Claim</h3>
+                
+                <p>
+                    We claim that for every natural number b,
+                    <strong>my-mult(a, b)</strong> correctly computes
+                    <strong>a × b</strong>.
+                </p>
+                
+                <h3>Base Case</h3>
+                
+                <p>
+                    The base case happens when b = 0.
+                    In the Scheme function, this is the stopping condition:
+                </p>
+                
+                <p class="math-box">
+                    my-mult(a, 0) = 0
+                </p>
+                
+                <p>
+                    This is correct because any number multiplied by 0 is 0.
+                    So the function is correct for the smallest input.
+                </p>
+                
+                <h3>Induction Hypothesis</h3>
+                
+                <p>
+                    Assume that for some natural number k,
+                    the function works correctly for k.
+                </p>
+                
+                <p class="math-box">
+                    my-mult(a, k) = a × k
+                </p>
+                
+                <p>
+                    This does not mean we are guessing the answer.
+                    It means we are assuming the smaller recursive call is correct
+                    so we can prove the next case.
+                </p>
+                
+                <h3>Induction Step</h3>
+                
+                <p>
+                    Now we prove that the function also works for k + 1.
+                    The recursive definition says:
+                </p>
+                
+                <p class="math-box">
+                    my-mult(a, k + 1)<br>
+                    = a + my-mult(a, k)
+                </p>
+                
+                <p>
+                    By the induction hypothesis, we know:
+                </p>
+                
+                <p class="math-box">
+                    my-mult(a, k) = a × k
+                </p>
+                
+                <p>
+                    Substitute that into the recursive definition:
+                </p>
+                
+                <p class="math-box">
+                    my-mult(a, k + 1)<br>
+                    = a + a × k<br>
+                    = a × (k + 1)
+                </p>
+                
+                <p>
+                    Therefore, if the function works for k,
+                    it also works for k + 1.
+                </p>
+                
+                <h3>Termination Argument</h3>
+                
+                <p>
+                    Each recursive call decreases b by 1.
+                    Since b is a natural number, eventually b becomes 0.
+                    At that point, the base case is reached and recursion stops.
+                </p>
+                
+                <h3>Conclusion</h3>
+                
+                <p>
+                    Since the base case is correct and the induction step is correct,
+                    <strong>my-mult(a, b)</strong> correctly computes
+                    <strong>a × b</strong> for every natural number b.
+                </p>
+
+
+            {% endif %}
+
+            <!-- QUOTIENT -->
+
+            {% if mode == "quotient" %}
+
+                <h3>Claim</h3>
+                
+                <p>
+                    We claim that <strong>my-quotient(n, d)</strong>
+                    correctly counts how many times <strong>d</strong>
+                    can be subtracted from <strong>n</strong>
+                    before the remaining value becomes smaller than d.
+                </p>
+                
+                <p>
+                    This means the function computes the whole-number quotient of
+                    <strong>n ÷ d</strong>, assuming d is positive.
+                </p>
+                
+                <h3>Base Case</h3>
+                
+                <p>
+                    The base case happens when:
+                </p>
+                
+                <p class="math-box">
+                    n &lt; d
+                </p>
+                
+                <p>
+                    If n is already smaller than d, then d cannot be subtracted even once.
+                    So the quotient should be 0.
+                </p>
+                
+                <p class="math-box">
+                    my-quotient(n, d) = 0
+                </p>
+                
+                <p>
+                    This matches the recursive function, so the base case is correct.
+                </p>
+                
+                <h3>Induction Hypothesis</h3>
+                
+                <p>
+                    Assume that for some smaller value <strong>n - d</strong>,
+                    the function works correctly:
+                </p>
+                
+                <p class="math-box">
+                    my-quotient(n - d, d)
+                </p>
+                
+                <p>
+                    correctly counts how many times d can still be subtracted
+                    after one copy of d has already been removed from n.
+                </p>
+                
+                <h3>Induction Step</h3>
+                
+                <p>
+                    Now suppose n is at least d. That means we can subtract d one time.
+                    After subtracting d once, the remaining problem is:
+                </p>
+                
+                <p class="math-box">
+                    my-quotient(n - d, d)
+                </p>
+                
+                <p>
+                    The recursive definition says:
+                </p>
+                
+                <p class="math-box">
+                    my-quotient(n, d)<br>
+                    = 1 + my-quotient(n - d, d)
+                </p>
+                
+                <p>
+                    The <strong>1</strong> counts the first subtraction of d from n.
+                    The recursive call counts all the remaining subtractions.
+                </p>
+                
+                <p>
+                    By the induction hypothesis, the recursive call correctly counts
+                    the number of remaining times d can be subtracted.
+                    Therefore, adding 1 gives the total number of times d can be subtracted
+                    from n.
+                </p>
+                
+                <h3>Termination Argument</h3>
+                
+                <p>
+                    Each recursive call replaces n with:
+                </p>
+                
+                <p class="math-box">
+                    n - d
+                </p>
+                
+                <p>
+                    Since d is positive, the value of n gets smaller each time.
+                    Eventually n becomes smaller than d, and the base case is reached.
+                </p>
+                
+                <h3>Conclusion</h3>
+                
+                <p>
+                    Since the base case is correct, and each recursive step correctly
+                    reduces the quotient problem to a smaller one,
+                    <strong>my-quotient(n, d)</strong> correctly computes the quotient
+                    by repeated subtraction.
+                </p>
+
+            {% endif %}
+
+            <!-- PASCAL -->
+
+            {% if mode == "pascal" %}
+
+                <h3>Claim</h3>
+
+                <p>
+                    We claim that the sum of all numbers in row n
+                    of Pascal’s Triangle is:
+                </p>
+
+                <p class="math-box">
+                    2^n
+                </p>
+
+                <p>
+                    Pascal’s Triangle is naturally recursive because
+                    each row is built directly from the row above it.
+                    Every interior number is created by adding
+                    two neighboring numbers from the previous row.
+                </p>
+
+                <h3>Base Case</h3>
+
+                <p>
+                    The first row of Pascal’s Triangle is:
+                </p>
+
+                <p class="math-box">
+                    Row 0 = 1
+                </p>
+
+                <p>
+                    The sum of this row is:
+                </p>
+
+                <p class="math-box">
+                    1
+                </p>
+
+                <p>
+                    Since:
+                </p>
+
+                <p class="math-box">
+                    2^0 = 1
+                </p>
+
+                <p>
+                    the statement is true for the base case.
+                </p>
+
+                <h3>Induction Hypothesis</h3>
+
+                <p>
+                    Assume that for some row k,
+                    the sum of all entries in row k is:
+                </p>
+
+                <p class="math-box">
+                    2^k
+                </p>
+
+                <p>
+                    This assumption is called the induction hypothesis.
+                    We assume the statement is true for one row
+                    so that we can prove it is also true for the next row.
+                </p>
+
+                <h3>Understanding the Recursive Construction</h3>
+
+                <p>
+                    Each new row in Pascal’s Triangle is built
+                    from the previous row.
+                </p>
+
+                <p>
+                    For example:
+                </p>
+
+                <p class="math-box">
+                    1 3 3 1
+                </p>
+
+                <p>
+                    becomes:
+                </p>
+
+                <p class="math-box">
+                    1 4 6 4 1
+                </p>
+
+                <p>
+                    because:
+                </p>
+
+                <p class="math-box">
+                    4 = 1 + 3<br>
+                    6 = 3 + 3<br>
+                    4 = 3 + 1
+                </p>
+
+                <p>
+                    Every interior value comes from adding
+                    two neighboring values from the row above.
+                </p>
+
+                <h3>Induction Step</h3>
+
+                <p>
+                    Now we prove the statement is true for row k + 1.
+                </p>
+
+                <p>
+                    When constructing the next row,
+                    every value from row k contributes to TWO additions:
+                </p>
+
+                <ul>
+                    <li>once to the left neighbor</li>
+                    <li>once to the right neighbor</li>
+                </ul>
+
+                <p>
+                    This means every value in row k
+                    gets counted twice when forming row k + 1.
+                </p>
+
+                <p>
+                    Therefore:
+                </p>
+
+                <p class="math-box">
+                    sum(row k + 1)<br><br>
+
+                    = 2 × sum(row k)
+                </p>
+
+                <p>
+                    By the induction hypothesis:
+                </p>
+
+                <p class="math-box">
+                    sum(row k) = 2^k
+                </p>
+
+                <p>
+                    Substitute this into the recursive relationship:
+                </p>
+
+                <p class="math-box">
+                    sum(row k + 1)<br><br>
+
+                    = 2 × 2^k<br><br>
+
+                    = 2^(k + 1)
+                </p>
+
+                <p>
+                    Therefore, if the statement is true for row k,
+                    it is also true for row k + 1.
+                </p>
+
+                <h3>Termination / Finite Construction</h3>
+
+                <p>
+                    The recursive Pascal construction always terminates
+                    because each recursive call builds only one smaller row.
+                </p>
+
+                <p>
+                    Eventually the recursion reaches:
+                </p>
+
+                <p class="math-box">
+                    Row 0
+                </p>
+
+                <p>
+                    which is the base case of the recursion.
+                </p>
+
+                <h3>Conclusion</h3>
+
+                <p>
+                    Since the statement is true for the base case,
+                    and the induction step proves that truth transfers
+                    from row k to row k + 1,
+                    the sum of row n in Pascal’s Triangle is:
+                </p>
+
+                <p class="math-box">
+                    2^n
+                </p>
+
+                <p>
+                    for every natural number n.
+                </p>
+
+            {% endif %}
+
+            <!-- POWER SET -->
+
+            {% if mode == "powerset" %}
+
+                <h3>Claim</h3>
+
+                <p>
+                    A set with n elements has 2^n subsets.
+                </p>
+
+                <h3>Base Case</h3>
+
+                <p>
+                    The empty set:
+                </p>
+
+                <p class="math-box">
+                    {}
+                </p>
+
+                <p>
+                    has exactly one subset: itself.
+                </p>
+
+                <p class="math-box">
+                    2^0 = 1
+                </p>
+
+                <h3>Induction Hypothesis</h3>
+
+                <p>
+                    Assume every set with k elements has:
+                </p>
+
+                <p class="math-box">
+                    2^k
+                </p>
+
+                <p>
+                    subsets.
+                </p>
+
+                <h3>Induction Step</h3>
+
+                <p>
+                    When a new element is added,
+                    every old subset creates TWO possibilities:
+                </p>
+
+                <ul>
+                    <li>exclude the new element</li>
+                    <li>include the new element</li>
+                </ul>
+
+                <p>
+                    Therefore the number of subsets doubles.
+                </p>
+
+                <p class="math-box">
+                    2 × 2^k = 2^(k+1)
+                </p>
+
+                <h3>Termination Argument</h3>
+
+                <p>
+                    Each recursive call removes one element from the set.
+                    Eventually the set becomes empty,
+                    reaching the base case.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- BIG IDEA -->
+
+    <div class="card">
+
+        <h2>Big Idea: Recursion and Induction</h2>
+
+        <table>
+
+            <tr>
+                <th>Recursive Program</th>
+                <th>Induction Proof</th>
+            </tr>
+
+            <tr>
+                <td>Base case</td>
+                <td>Base case of proof</td>
+            </tr>
+
+            <tr>
+                <td>Recursive call on smaller input</td>
+                <td>Induction hypothesis</td>
+            </tr>
+
+            <tr>
+                <td>Build answer from smaller answer</td>
+                <td>Induction step</td>
+            </tr>
+
+        </table>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
